@@ -131,7 +131,7 @@ textarea{display:block;width:calc(100% - 16px);margin:0 8px;min-height:90px;resi
   function dateOf(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
   function shift(k,n){var d=dateOf(k);d.setDate(d.getDate()+n);return keyOf(d);}
   var TODAY=keyOf(new Date());
-  function fmt(k,long){return dateOf(k).toLocaleDateString('en-GB',long?{weekday:'long',day:'2-digit',month:'long',year:'numeric'}:{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/^(\w+)/,'$1,');}
+  function fmt(k,long){return dateOf(k).toLocaleDateString('en-GB',long?{weekday:'long',day:'2-digit',month:'long',year:'numeric'}:{weekday:'short',day:'2-digit',month:'short',year:'numeric'});}
   function load(){
     try{var r=localStorage.getItem(KEY);if(r)data=JSON.parse(r);}catch(e){}
     if(!data||typeof data.days!=='object'||!data.days)data={days:{}};
