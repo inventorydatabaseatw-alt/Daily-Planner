@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Work Planner</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f5f8;--card:#fff;--text:#1b2433;--muted:#6b7585;--line:#e4e8ee;--navy:#1e3a5f;--navy-t:#fff;
+--done:#1f7a4d;--done-bg:#dff3e6;--ong:#1769aa;--ong-bg:#d9edfb;--pen:#b4491f;--pen-bg:#fde3d8;--track:#eceff3;--input:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#18202b;--text:#e8edf4;--muted:#93a0b2;--line:#2a3544;--navy:#24466f;--done:#5fcf95;--done-bg:#1b3a2b;--ong:#6cb8f0;--ong-bg:#173249;--pen:#f0906a;--pen-bg:#432618;--track:#263140;--input:#111823}}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:15px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 20px}
+.hero{background:var(--navy);color:var(--navy-t);border-radius:12px;padding:18px 18px 16px}
+.hero h1{margin:0;font-size:20px;letter-spacing:.2px}
+.hero .sub{font-size:11px;opacity:.8;margin-top:8px;text-transform:uppercase}
+.hero .date{font-size:18px;font-weight:700;margin-top:14px}
+.hero .tag{font-size:12px;margin-top:14px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:18px 8px 6px}
+.stats b{display:block;font-size:20px;font-weight:600}
+.stats span{font-size:13px;color:var(--muted)}
+.s-done b{color:var(--done)}.s-ong b{color:var(--ong)}.s-pen b{color:#d9483b}
+h2{font-size:14px;margin:20px 8px 10px;font-weight:600;letter-spacing:.3px}
+.prog{display:flex;justify-content:space-between;align-items:end;margin:0 8px 6px;font-size:12px;color:var(--muted)}
+.prog strong{font-size:14px;color:var(--text);font-weight:500}
+.bar{height:9px;background:var(--track);border-radius:9px;margin:0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#25935f;border-radius:9px;transition:width .35s}
+.add{display:flex;gap:8px;margin:0 8px 8px;flex-wrap:wrap}
+.add input,.add select,textarea{font:inherit;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.add input{flex:1 1 180px;min-width:0}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+:focus-visible{outline:2px solid var(--ong);outline-offset:2px}
+.filters{display:flex;gap:6px;margin:0 8px 6px;flex-wrap:wrap}
+.filters button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:4px 12px;font-size:12px}
+.filters button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:8px}
+li:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.ic{flex:none;width:20px;height:20px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;font-size:12px;padding:0;background:#666}
+.ic.done{background:var(--done)}
+.ic.ongoing{background:none;border:2px solid var(--ong);color:var(--ong)}
+.t{flex:1;min-width:0}
+.t .n{font-weight:600;overflow-wrap:anywhere}
+.t .p{font-size:11px;color:var(--muted);margin-top:2px}
+li.is-done .n{text-decoration:line-through;color:var(--muted)}
+.badge{border:0;border-radius:99px;padding:3px 12px;font-size:11px;font-weight:700}
+.badge.done{background:var(--done-bg);color:var(--done)}
+.badge.ongoing{background:var(--ong-bg);color:var(--ong)}
+.badge.pending{background:var(--pen-bg);color:var(--pen)}
+.del{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;border-radius:6px}
+.del:hover{color:#d9483b}
+.empty{color:var(--muted);padding:18px 8px;text-align:center}
+.hr{border-top:1px solid var(--line);margin:14px 8px 0}
+textarea{display:block;width:calc(100% - 16px);margin:0 8px;min-height:90px;resize:vertical}
+.foot{font-size:11px;color:var(--muted);margin:10px 8px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:11px;padding:0}
+.nav{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.nav .date{margin:0;flex:1;min-width:150px}
+.nav button,.nav input{font:inherit;font-size:12px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav input{color-scheme:dark}
+.hist{margin:0 8px}
+.hist button{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;text-align:left;background:none;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px}
+.hist button[aria-current="true"]{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 10%,transparent)}
+.hist small{color:var(--muted);white-space:nowrap}
+.hist .mini{flex:0 0 70px;height:6px;background:var(--track);border-radius:6px;overflow:hidden}
+.hist .mini i{display:block;height:100%;background:#25935f}
+.note-past{margin:0 8px 8px;font-size:12px;color:var(--ong);background:var(--ong-bg);border-radius:8px;padding:7px 10px}
+@media (max-width:420px){.badge{padding:3px 8px}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="hero">
+    <h1>DAILY WORK PLANNER</h1>
+    <div class="sub">Your daily productivity tracker</div>
+    <div class="nav">
+      <button id="prev" aria-label="Hari sebelumnya">‹</button>
+      <div class="date" id="date"></div>
+      <button id="next" aria-label="Hari berikutnya">›</button>
+      <input type="date" id="pick" aria-label="Pilih tanggal">
+      <button id="goToday">Hari ini</button>
+    </div>
+    <div class="tag">Plan your work. Track your progress. Get things done.</div>
+  </div>
+  <div class="stats">
+    <div><b id="n-total">0</b><span>Total</span></div>
+    <div class="s-done"><b id="n-done">0</b><span>Done</span></div>
+    <div class="s-ong"><b id="n-ong">0</b><span>Ongoing</span></div>
+    <div class="s-pen"><b id="n-pen">0</b><span>Pending</span></div>
+  </div>
+  <h2>DAILY PROGRESS</h2>
+  <div class="prog"><span>Task completion</span><strong id="pct">0%</strong></div>
+  <div class="bar"><i id="fill" style="width:0"></i></div>
+
+  <h2 id="tasksTitle">TODAY'S TASKS</h2>
+  <div class="note-past" id="pastNote" hidden>Kamu sedang melihat riwayat hari sebelumnya.</div>
+  <div class="add">
+    <input id="in" placeholder="Tulis pekerjaan baru…" maxlength="150" aria-label="Pekerjaan baru">
+    <select id="pr" aria-label="Prioritas"><option>High</option><option selected>Medium</option><option>Low</option></select>
+    <button class="btn" id="addBtn">Tambah</button>
+  </div>
+  <div class="filters" id="filters">
+    <button data-f="all" aria-pressed="true">Semua</button>
+    <button data-f="pending" aria-pressed="false">Pending</button>
+    <button data-f="ongoing" aria-pressed="false">Ongoing</button>
+    <button data-f="done" aria-pressed="false">Done</button>
+  </div>
+  <ul id="list"></ul>
+
+  <div class="hr"></div>
+  <h2>DAILY NOTES</h2>
+  <textarea id="notes" placeholder="Catatan pekerjaan, kendala, dan follow-up untuk besok…"></textarea>
+  <div class="foot"><span>Klik ikon status untuk ganti: Pending → Ongoing → Done. Data tiap hari tersimpan di browser ini.</span><button id="clear">Hapus task selesai</button></div>
+<h2>RIWAYAT</h2>
+  <div class="hist" id="hist"></div>
+</div></div>
+
+<script>
+(function(){
+  var KEY='dwp-v2', OLD='dwp-v1', data={days:{}}, filter='all', view='';
+  var order=['pending','ongoing','done'], label={pending:'Pending',ongoing:'Ongoing',done:'Done'};
+  var rank={High:0,Medium:1,Low:2};
+  function $(id){return document.getElementById(id);}
+  function pad(n){return (n<10?'0':'')+n;}
+  function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function dateOf(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
+  function shift(k,n){var d=dateOf(k);d.setDate(d.getDate()+n);return keyOf(d);}
+  var TODAY=keyOf(new Date());
+  function fmt(k,long){return dateOf(k).toLocaleDateString('en-GB',long?{weekday:'long',day:'2-digit',month:'long',year:'numeric'}:{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/^(\w+)/,'$1,');}
+  function load(){
+    try{var r=localStorage.getItem(KEY);if(r)data=JSON.parse(r);}catch(e){}
+    if(!data||typeof data.days!=='object'||!data.days)data={days:{}};
+    try{ // pindahkan data versi lama
+      var o=localStorage.getItem(OLD);
+      if(o&&!localStorage.getItem(KEY)){var old=JSON.parse(o),a=(old.date||'').split('-');
+        var k=a.length===3?a[0]+'-'+pad(+a[1])+'-'+pad(+a[2]):TODAY;
+        data.days[k]={tasks:old.tasks||[],notes:old.notes||''};}
+    }catch(e){}
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}}
+  function ensureToday(){
+    if(data.days[TODAY])return;
+    var prev=Object.keys(data.days).filter(function(k){return k<TODAY;}).sort().pop();
+    var carry=[];
+    if(prev)data.days[prev].tasks.forEach(function(x){
+      if(x.status!=='done')carry.push({id:Date.now()+Math.random(),text:x.text,priority:x.priority,status:x.status});});
+    data.days[TODAY]={tasks:carry,notes:''};save();
+  }
+  function day(create){
+    if(!data.days[view]){if(!create)return {tasks:[],notes:''};data.days[view]={tasks:[],notes:''};}
+    return data.days[view];
+  }
+  function render(){
+    var D=day(false),t=D.tasks,c={pending:0,ongoing:0,done:0};
+    t.forEach(function(x){c[x.status]++;});
+    $('n-total').textContent=t.length;$('n-done').textContent=c.done;
+    $('n-ong').textContent=c.ongoing;$('n-pen').textContent=c.pending;
+    var p=t.length?Math.round(c.done/t.length*1000)/10:0;
+    $('pct').textContent=p+'%';$('fill').style.width=p+'%';
+    $('date').textContent=fmt(view,true);
+    $('next').disabled=view>=TODAY;$('pick').value=view;$('pick').max=TODAY;
+    var isT=view===TODAY;
+    $('tasksTitle').textContent=isT?"TODAY'S TASKS":'TASKS';
+    $('pastNote').hidden=isT;$('goToday').hidden=isT;
+    if($('notes')!==document.activeElement)$('notes').value=D.notes||'';
+    var ul=$('list');ul.innerHTML='';
+    var shown=t.filter(function(x){return filter==='all'||x.status===filter;});
+    if(!shown.length){var e=document.createElement('li');e.className='empty';e.style.display='block';
+      e.textContent=t.length?'Tidak ada task di filter ini.':(isT?'Belum ada pekerjaan. Tambahkan yang pertama di atas.':'Tidak ada catatan di tanggal ini.');ul.appendChild(e);}
+    shown.forEach(function(x){
+      var li=document.createElement('li');if(x.status==='done')li.className='is-done';
+      var ic=document.createElement('button');ic.className='ic '+x.status;
+      ic.textContent=x.status==='done'?'✓':x.status==='ongoing'?'◔':'';
+      ic.setAttribute('aria-label','Ubah status: '+x.text);ic.onclick=function(){cycle(x.id);};
+      var d=document.createElement('div');d.className='t';
+      var n=document.createElement('div');n.className='n';n.textContent=x.text;
+      var pr=document.createElement('div');pr.className='p';pr.textContent='Priority: '+x.priority;
+      d.appendChild(n);d.appendChild(pr);
+      var b=document.createElement('button');b.className='badge '+x.status;b.textContent=label[x.status];
+      b.onclick=function(){cycle(x.id);};
+      var del=document.createElement('button');del.className='del';del.textContent='×';
+      del.setAttribute('aria-label','Hapus: '+x.text);del.onclick=function(){remove(x.id);};
+      li.appendChild(ic);li.appendChild(d);li.appendChild(b);li.appendChild(del);ul.appendChild(li);
+    });
+    renderHist();
+  }
+  function renderHist(){
+    var h=$('hist');h.innerHTML='';
+    var keys=Object.keys(data.days).filter(function(k){var d=data.days[k];return d.tasks.length||d.notes;}).sort().reverse().slice(0,30);
+    if(!keys.length){h.textContent='Belum ada riwayat.';h.style.color='var(--muted)';return;}
+    keys.forEach(function(k){
+      var d=data.days[k],done=d.tasks.filter(function(x){return x.status==='done';}).length,
+          pc=d.tasks.length?Math.round(done/d.tasks.length*100):0;
+      var b=document.createElement('button');if(k===view)b.setAttribute('aria-current','true');
+      var l=document.createElement('span');l.textContent=fmt(k,false);
+      var m=document.createElement('span');m.className='mini';m.innerHTML='<i style="width:'+pc+'%"></i>';
+      var s=document.createElement('small');s.textContent=done+'/'+d.tasks.length+' selesai';
+      b.appendChild(l);b.appendChild(m);b.appendChild(s);
+      b.onclick=function(){go(k);window.scrollTo({top:0,behavior:'smooth'});};
+      h.appendChild(b);
+    });
+  }
+  function go(k){if(!k||k>TODAY)return;view=k;render();}
+  function cycle(id){day(true).tasks.forEach(function(x){if(x.id===id)x.status=order[(order.indexOf(x.status)+1)%3];});save();render();}
+  function remove(id){var D=day(true);D.tasks=D.tasks.filter(function(x){return x.id!==id;});save();render();}
+  function add(){
+    var v=$('in').value.trim();if(!v){$('in').focus();return;}
+    var D=day(true);
+    D.tasks.push({id:Date.now()+Math.random(),text:v,priority:$('pr').value,status:'pending'});
+    D.tasks.sort(function(a,b){return rank[a.priority]-rank[b.priority];});
+    $('in').value='';save();render();$('in').focus();
+  }
+  $('addBtn').onclick=add;
+  $('in').addEventListener('keydown',function(e){if(e.key==='Enter')add();});
+  $('filters').addEventListener('click',function(e){var f=e.target.getAttribute('data-f');if(!f)return;
+    filter=f;Array.prototype.forEach.call($('filters').children,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-f')===f);});render();});
+  $('notes').addEventListener('input',function(){day(true).notes=$('notes').value;save();renderHist();});
+  $('clear').onclick=function(){var D=day(true);D.tasks=D.tasks.filter(function(x){return x.status!=='done';});save();render();};
+  $('prev').onclick=function(){go(shift(view,-1));};
+  $('next').onclick=function(){go(shift(view,1));};
+  $('goToday').onclick=function(){go(TODAY);};
+  $('pick').onchange=function(){go($('pick').value);};
+  load();ensureToday();view=TODAY;render();
+})();
+</script>
+</body>
+</html>
